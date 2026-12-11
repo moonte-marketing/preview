@@ -96,7 +96,6 @@
     card.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') previewOff(card); });
     card.addEventListener('focus', function () { if (fine.matches) previewOn(card); });
     card.addEventListener('blur', function () { if (fine.matches) previewOff(card); });
-    card.addEventListener('click', function () { openViewer(+card.dataset.reel, card); });
   });
 
   /* En pantallas táctiles: se previsualiza el reel que queda centrado en el carrusel */
@@ -135,12 +134,12 @@
     reelsBox.addEventListener('pointerleave', function () { curOn = false; cur.classList.remove('on'); });
   }
 
-  /* ── Visor inmersivo ── */
-  var dlg = document.querySelector('.viewer');
-  var vp = dlg.querySelector('.viewer-player');
-  var ctl = controls(vp), vv = ctl.video;
-  var cur_i = 0, opener = null, scrollY0 = 0;
-  var q = function (s) { return dlg.querySelector(s); };
+  /* ── Reel abierto debajo de las tarjetas ── */
+  var stage = document.getElementById('reel-stage');
+  var sp = stage.querySelector('.stage-player');
+  var ctl = controls(sp), vv = ctl.video;
+  var cur_i = -1;
+  var q = function (s) { return stage.querySelector(s); };
   function fill(i) {
     var r = REELS[i];
     cur_i = i;
@@ -148,73 +147,61 @@
     vv.dataset.dur = r.dur;
     vv.poster = r.poster;
     vv.src = r.src;
-    q('.viewer-count b').textContent = ('0' + (i + 1)).slice(-2);
-    q('.viewer-kind').textContent = r.kind;
-    q('.viewer-title').textContent = r.title;
-    q('.viewer-need').textContent = r.need;
-    q('.viewer-does').textContent = r.does;
-    q('.viewer-tags').textContent = r.tags;
-    q('.viewer-apply').textContent = r.apply;
-    q('.viewer-cta').href = r.wa;
-    dlg.setAttribute('aria-label', 'Reel ' + (i + 1) + ' de ' + REELS.length + ': ' + r.kind);
+    q('.stage-count b').textContent = ('0' + (i + 1)).slice(-2);
+    q('.stage-kind').textContent = r.kind;
+    q('.stage-title').textContent = r.title;
+    q('.stage-need').textContent = r.need;
+    q('.stage-does').textContent = r.does;
+    q('.stage-tags').textContent = r.tags;
+    q('.stage-apply').textContent = r.apply;
+    q('.stage-cta').href = r.wa;
+    stage.setAttribute('aria-label', 'Reel ' + (i + 1) + ' de ' + REELS.length + ': ' + r.kind);
+    cards.forEach(function (c, k) { c.setAttribute('aria-expanded', k === i ? 'true' : 'false'); c.classList.toggle('is-active', k === i); });
     ctl.sync();
   }
   function playWithSound() {
     vv.muted = false;
     vv.play().catch(function () { vv.muted = true; vv.play().catch(function () {}); });
   }
-  function flipFrom(el) {
-    if (calm.matches || !el) return;
-    var a = el.getBoundingClientRect(), b = vp.getBoundingClientRect();
-    if (!a.width || !b.width) return;
-    var sx = a.width / b.width, sy = a.height / b.height;
-    vp.style.transformOrigin = '0 0';
-    vp.style.transition = 'none';
-    vp.style.transform = 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + sx + ',' + sy + ')';
-    vp.getBoundingClientRect();
-    requestAnimationFrame(function () {
-      vp.style.transition = 'transform .75s cubic-bezier(.2,.75,.15,1)';
-      vp.style.transform = 'none';
-    });
-  }
-  function openViewer(i, from) {
-    opener = from || document.activeElement;
+  function openStage(i) {
     cards.forEach(previewOff);
-    if (heroVideo) heroVideo.pause();
+    var wasHidden = stage.hidden;
     fill(i);
-    scrollY0 = window.scrollY;
-    root.classList.add('viewer-open');
-    dlg.showModal();
-    dlg.scrollTop = 0;
-    var media = from && (from.querySelector('.reel-media') || from.closest('.hero-img'));
-    flipFrom(media);
+    stage.hidden = false;
+    if (wasHidden && !calm.matches) { stage.classList.remove('is-in'); void stage.offsetWidth; stage.classList.add('is-in'); }
+    sp.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' });
     playWithSound();
   }
-  function closeViewer() {
-    vv.pause();
-    if (dlg.open) dlg.close();
-  }
-  dlg.addEventListener('close', function () {
+  function closeStage() {
     vv.pause();
     vv.removeAttribute('src'); vv.load();
-    root.classList.remove('viewer-open');
-    if (Math.abs(window.scrollY - scrollY0) > 2) window.scrollTo(0, scrollY0);
-    if (opener && opener.focus) opener.focus({ preventScroll: true });
-    if (heroVideo && !calm.matches) heroVideo.play().catch(function () {});
-  });
+    stage.hidden = true;
+    var card = cards[cur_i];
+    cards.forEach(function (c) { c.setAttribute('aria-expanded', 'false'); c.classList.remove('is-active'); });
+    if (card) { card.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'nearest' }); card.focus({ preventScroll: true }); }
+  }
   function step(d) { fill((cur_i + d + REELS.length) % REELS.length); playWithSound(); }
-  q('[data-close]').addEventListener('click', closeViewer);
+  cards.forEach(function (card) {
+    card.setAttribute('aria-controls', 'reel-stage');
+    card.setAttribute('aria-expanded', 'false');
+    card.addEventListener('click', function () { openStage(+card.dataset.reel); });
+  });
+  q('[data-close]').addEventListener('click', closeStage);
   q('[data-prev]').addEventListener('click', function () { step(-1); });
   q('[data-next]').addEventListener('click', function () { step(1); });
-  dlg.addEventListener('click', function (e) { if (e.target === dlg) closeViewer(); });
-  dlg.addEventListener('keydown', function (e) {
+  stage.addEventListener('keydown', function (e) {
     if (e.target.tagName === 'INPUT') return;
     if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+    else if (e.key === 'Escape') { closeStage(); }
   });
   document.querySelectorAll('[data-open]').forEach(function (b) {
-    b.addEventListener('click', function () { openViewer(+b.dataset.open, b); });
+    b.addEventListener('click', function () { openStage(+b.dataset.open); });
   });
+  /* Si el reel sale de la pantalla, se pausa */
+  new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (!e.isIntersecting && !vv.paused) vv.pause(); });
+  }, { threshold: 0.2 }).observe(sp);
 
   touchFocus();
 })();

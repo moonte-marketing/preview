@@ -52,7 +52,7 @@
     </div>
   </div>
   <div class="hero-img">
-    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="assets/preview/hero.jpg" aria-hidden="true" tabindex="-1"><source src="assets/preview/hero.mp4" type="video/mp4"></video>
+    <img src="assets/img/hero.jpg" width="1500" height="2000" fetchpriority="high" decoding="async" alt="Pileta exterior y parque de un hotel, con reposeras al sol">
     <button type="button" class="hero-reel" data-open="0"><span class="hero-reel-dot" aria-hidden="true"></span>Ver reel · Producción institucional</button>
   </div>
 </section>
@@ -112,6 +112,34 @@
           <span class="reel-open">Ver reel completo <span aria-hidden="true">→</span></span>
         </span>
       </button>
+    </div>
+  </div>
+  <div class="stage" id="reel-stage" hidden>
+    <div class="wrap stage-inner">
+      <div class="stage-media">
+        <div class="player stage-player">
+          <video playsinline preload="none" width="1080" height="1920"></video>
+        </div>
+      </div>
+      <div class="stage-info">
+        <div class="stage-top">
+          <span class="eyebrow stage-count"><b>01</b>&#8202;/&#8202;03</span>
+          <button type="button" class="stage-close eyebrow" data-close>Cerrar <span aria-hidden="true">✕</span></button>
+        </div>
+        <p class="eyebrow stage-kind"></p>
+        <h3 class="serif stage-title"></h3>
+        <div class="stage-blocks">
+          <div><p class="eyebrow">La necesidad</p><p class="stage-need"></p></div>
+          <div><p class="eyebrow">Lo que hace Monte</p><p class="stage-does"></p><p class="stage-tags"></p></div>
+          <div><p class="eyebrow">En tu establecimiento</p><p class="stage-apply"></p></div>
+        </div>
+        <a class="btn stage-cta" href="#" target="_blank" rel="noopener">Quiero algo así para mi establecimiento <span aria-hidden="true">→</span></a>
+        <div class="stage-nav">
+          <button type="button" class="eyebrow" data-prev><span aria-hidden="true">←</span> Anterior</button>
+          <button type="button" class="eyebrow" data-next>Siguiente <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="stage-note">Producción real · Hotel en Campana, Buenos Aires.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -206,35 +234,6 @@
 
 </div>
 
-<!-- Visor de reels -->
-<dialog class="viewer" aria-label="Reel">
-  <div class="viewer-top">
-    <span class="eyebrow viewer-count"><b>01</b>&#8202;/&#8202;03</span>
-    <button type="button" class="viewer-close eyebrow" data-close>Cerrar <span aria-hidden="true">✕</span></button>
-  </div>
-  <div class="viewer-inner">
-    <div class="viewer-stage">
-      <div class="player viewer-player">
-        <video playsinline preload="none" width="1080" height="1920"></video>
-      </div>
-    </div>
-    <div class="viewer-info">
-      <p class="eyebrow viewer-kind"></p>
-      <h2 class="serif viewer-title"></h2>
-      <div class="viewer-blocks">
-        <div><p class="eyebrow">La necesidad</p><p class="viewer-need"></p></div>
-        <div><p class="eyebrow">Lo que hace Monte</p><p class="viewer-does"></p><p class="viewer-tags"></p></div>
-        <div><p class="eyebrow">En tu establecimiento</p><p class="viewer-apply"></p></div>
-      </div>
-      <a class="btn btn-light viewer-cta" href="#" target="_blank" rel="noopener">Quiero algo así para mi establecimiento <span aria-hidden="true">→</span></a>
-      <div class="viewer-nav">
-        <button type="button" class="eyebrow" data-prev><span aria-hidden="true">←</span> Anterior</button>
-        <button type="button" class="eyebrow" data-next>Siguiente <span aria-hidden="true">→</span></button>
-      </div>
-      <p class="viewer-note">Producción real · Hotel en Campana, Buenos Aires.</p>
-    </div>
-  </div>
-</dialog>
 
 <div class="reel-cursor" aria-hidden="true"><span>Ver reel</span></div>
 
