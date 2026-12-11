@@ -366,3 +366,28 @@ html.viewer-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.stage.is-in .stage-player,.stage.is-in .stage-info{animation:none}}
 .player.stage-player{scroll-margin-top:84px}
+
+/* Carrusel de reels (los videos se ven ahí mismo) */
+.car{--sw:min(340px,calc(68svh * 9 / 16),74vw)}
+.car-track{display:flex;gap:clamp(16px,2.6vw,44px);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:28px calc(50% - var(--sw) / 2) 36px;outline:none}
+.car-track::-webkit-scrollbar{display:none}
+.car-track:focus-visible{outline:1px solid #23382C;outline-offset:-1px}
+.car-slide{flex:0 0 var(--sw);scroll-snap-align:center}
+.car-inner{transform-origin:50% 38%;will-change:transform,opacity}
+.player.car-player{width:100%;border-radius:18px;background:#23382C;box-shadow:0 44px 80px -34px rgba(32,37,33,.55),0 18px 36px -20px rgba(32,37,33,.38)}
+.car-player video{border-radius:18px;object-fit:cover}
+.car-slide:not(.is-active) .player{pointer-events:none}
+.car-slide:not(.is-active){cursor:pointer}
+.car-slide:not(.is-active) .vctl,.car-slide:not(.is-active) .vbig{opacity:0}
+.car-meta{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:28px;text-align:center}
+.car-kind{color:#66795D}
+.car-title{font-size:clamp(22px,2vw,28px);line-height:1.15;color:#23382C;max-width:340px}
+.car-cta{margin-top:6px;font-size:12px;font-weight:500;letter-spacing:.04em;color:#23382C;text-decoration:none;border-bottom:1px solid rgba(35,56,44,.3);padding-bottom:3px;transition:border-color .3s,opacity .3s}
+.car-cta:hover{border-color:#23382C}
+.car-slide:not(.is-active) .car-cta{opacity:0;pointer-events:none}
+.car-ui{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:8px;color:#23382C}
+.car-ui .hs-bar{width:120px;background:rgba(35,56,44,.2)}
+.car-ui .hs-bar i{background:#23382C}
+.car-arrow{-webkit-appearance:none;appearance:none;width:46px;height:46px;border-radius:50%;border:1px solid rgba(35,56,44,.35);background:none;color:#23382C;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .3s,color .3s,border-color .3s}
+.car-arrow:hover{background:#23382C;color:#F4F1E8;border-color:#23382C}
+@media (max-width:860px){.car{--sw:min(74vw,calc(62svh * 9 / 16))}.car-ui .hs-bar{width:90px}}
